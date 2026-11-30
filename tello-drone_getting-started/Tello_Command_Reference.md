@@ -82,6 +82,76 @@ show("mled g " + arrow)
 ```
 :::
 
+::: {style="page-break-inside:avoid"}
+## Sensors
+
+The drone measures its surroundings – use the values in `if` decisions. The front sensor sits on the display module; add this helper once, above the loop:
+
+```python
+def front_distance():
+    answer = tello.send_command_with_return("EXT tof?")   # e.g. "tof 481"
+    return int(answer.split()[-1])                         # in mm
+```
+:::
+
+| Command | Returns |
+| --- | --- |
+| `front_distance()` | Distance to the front in mm, up to about 1200; 8192 = nothing in range |
+| `tello.get_distance_tof()` | Distance to the ground in cm |
+| `tello.get_height()` | Height in cm |
+| `tello.get_pitch()`, `tello.get_roll()`, `tello.get_yaw()` | Tilt forward, tilt sideways, turn – in degrees |
+
+::: {style="page-break-inside:avoid"}
+Example – “parking” in front of a wall:
+
+```python
+    elif key == ord("p"):        # p = fly to the wall, stop at 50 cm
+        for i in range(10):      # max. 10 steps of 20 cm
+            d = front_distance()
+            print("Distance:", d, "mm")
+            if d < 500:
+                show("led 255 0 0")   # red = stop
+                break                 # leave the for loop
+            tello.move_forward(20)
+```
+:::
+
+## Python in 60 seconds
+
+Five building blocks are enough for this project. After a line ending in `:` the next lines move in by 4 spaces – that is how Python knows what belongs together.
+
+| Building block | What it does | Example |
+| --- | --- | --- |
+| `print()` | Shows text and values in the Thonny shell | `print("Battery:", tello.get_battery(), "%")` |
+| Variable | Stores a value under a name | `step = 50` then `tello.move_forward(step)` |
+| `if` / `elif` / `else` | Does something only when a condition is true | see the traffic light below |
+| `for` loop | Repeats lines a fixed number of times | `for i in range(4):` – 4 times |
+| `time.sleep(x)` | Waits x seconds | `time.sleep(2)` |
+
+::: {style="page-break-inside:avoid"}
+Traffic light with the front sensor (`if` / `elif` / `else`):
+
+```python
+d = front_distance()
+if d < 300:
+    show("led 255 0 0")      # closer than 30 cm: red
+elif d < 800:
+    show("led 255 150 0")    # closer than 80 cm: yellow
+else:
+    show("led 0 255 0")      # free: green
+```
+:::
+
+::: {style="page-break-inside:avoid"}
+Square flight (`for` loop):
+
+```python
+for i in range(4):
+    tello.move_forward(50)
+    tello.rotate_clockwise(90)
+```
+:::
+
 ## Rules and tips
 
 - Fly only in the marked area, with nobody in front of the drone.
