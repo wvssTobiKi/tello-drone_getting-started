@@ -6,6 +6,18 @@ from djitellopy import Tello
 # Leave this section unchanged
 # ---------------------------------------------------------------
 tello = Tello()
+
+
+class IgnoreKeepalive(list):
+    """The expansion module sends 'unknown command: keepalive' on its own.
+    These messages would be taken as answers to our commands, so drop them."""
+    def append(self, data):
+        if b"keepalive" not in data:
+            super().append(data)
+
+
+tello.get_own_udp_object()['responses'] = IgnoreKeepalive()
+
 tello.connect()
 
 print("Battery:", tello.get_battery(), "%")
@@ -20,6 +32,12 @@ def show(cmd):
     """
     answer = tello.send_command_with_return("EXT " + cmd)
     print("Display:", answer)
+
+
+def front_distance():
+    """Distance to the front in mm (8192 = nothing in range)."""
+    answer = tello.send_command_with_return("EXT tof?")   # e.g. "tof 481"
+    return int(answer.split()[-1])
 
 
 # 8 x 8 display: 64 characters, row by row
@@ -68,6 +86,9 @@ while True:
 
     elif key == ord("0"):        # 0 = display off
         show("mled g 0")
+
+    elif key == ord("3"):        # 3 = print front distance
+        print("Front distance:", front_distance(), "mm")
 
     # ---------------------------------------------------
 

@@ -1,6 +1,6 @@
 # Zusatzmodul: Werks-Firmware wiederherstellen
 
-Stand: 30.11.2026, erprobt in Alanya mit Arduino IDE 2 unter Windows.
+Stand: 30.11.2026, erprobt in Alanya mit Arduino IDE 2 unter Windows: Das Display zeigt danach wieder Herz, Pfeil und Text.
 
 ## Wann brauche ich das?
 
@@ -52,3 +52,9 @@ Display, LED oben und Abstandssensor (`EXT mled …`, `EXT led …`, `EXT tof?`)
 
 - **Mind+** (DFRobot): Online-Modus → *Extensions* → Board *RoboMaster TT(ESP32)* → COM-Port wählen → *Restore device initial settings*. Lief bei uns unzuverlässig.
 - **RM Assistant** (DJI Education Hub): offizielles Update-Werkzeug für das Zusatzmodul, nicht ausprobiert.
+
+## Hinweis: „unknown command: keepalive“ bleibt
+
+Auch mit Werks-Firmware schickt das Zusatzmodul zwischendurch von sich aus `unknown command: keepalive`. `djitellopy2` hält diese Nachricht sonst für die Antwort auf den nächsten Befehl, und alle folgenden Antworten verrutschen um eine Stelle (z. B. bekommt `land` erst `unknown command: keepalive`, beim zweiten Versuch `matrix ok`).
+
+`example-codes/4_Display-Remote-Control/Simple-Remote-Control_Display.py` filtert diese Nachrichten direkt nach `tello = Tello()` heraus (Klasse `IgnoreKeepalive`). Eigene Programme mit Display-, LED- oder Sensorbefehlen sollten diese Zeilen übernehmen.

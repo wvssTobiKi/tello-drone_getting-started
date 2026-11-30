@@ -46,7 +46,7 @@ Print values to the Thonny shell, e.g. on a key press: `print("Height:", tello.g
 
 ## Display and top LED
 
-The 8×8 display and the LED on top work without flying – test them with the drone on the table. Add this helper once, above the loop (it is already in **Simple-Remote-Control_Display.py**):
+The 8×8 display and the LED on top work without flying – test them with the drone on the table. Start from **Simple-Remote-Control_Display.py**: it already contains this helper and a filter that keeps the drone’s answers in the right order.
 
 ```python
 def show(cmd):
@@ -85,7 +85,7 @@ show("mled g " + arrow)
 ::: {style="page-break-inside:avoid"}
 ## Sensors
 
-The drone measures its surroundings – use the values in `if` decisions. The front sensor sits on the display module; add this helper once, above the loop:
+The drone measures its surroundings – use the values in `if` decisions. The front sensor sits on the display module; this helper is also in **Simple-Remote-Control_Display.py** (key `3`):
 
 ```python
 def front_distance():
