@@ -64,7 +64,6 @@ while True:
     key = cv2.waitKey(1) & 0xFF
 
     if key == ord("q"):          # q = land and quit
-        tello.land()
         break
 
     elif key == ord("t"):        # t = take off
@@ -96,6 +95,14 @@ while True:
 # ---------------------------------------------------------------
 # Leave this section unchanged
 # ---------------------------------------------------------------
-tello.streamoff()
+if tello.is_flying:              # land only if the drone is in the air
+    tello.land()
+
+frame_read.stop()                # stop reading video first
+time.sleep(0.5)
+
 cv2.destroyAllWindows()
-tello.end()
+for i in range(10):              # Linux needs a few waitKey calls to close the window
+    cv2.waitKey(1)
+
+tello.end()                      # switches off the video stream and closes the connection
