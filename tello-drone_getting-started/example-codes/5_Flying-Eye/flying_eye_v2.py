@@ -190,7 +190,8 @@ def front_distance():
 # Load model and labels
 # ------------------------------
 
-interpreter = tf.lite.Interpreter(model_path=MODEL_PATH)
+with open(MODEL_PATH, "rb") as f:            # read with Python: works with umlauts in the path
+    interpreter = tf.lite.Interpreter(model_content=f.read())
 interpreter.allocate_tensors()
 input_details  = interpreter.get_input_details()
 output_details = interpreter.get_output_details()

@@ -167,8 +167,17 @@ while True:
         cls = key_to_class[key]
         count = count_images(cls)
         filename = os.path.join(BASE_DIR, cls, f"{cls}_{count+1:04d}.jpg")
-        cv2.imwrite(filename, img)
-        print(f"  Saved: {filename}")
+        # cv2.imwrite fails silently on Windows if the path contains
+        # umlauts (ä, ö, ü ...). Encoding in OpenCV and writing with Python works everywhere.
+        ok, jpg = cv2.imencode(".jpg", img)
+        try:
+            if not ok:
+                raise OSError("picture could not be encoded")
+            with open(filename, "wb") as f:
+                f.write(jpg.tobytes())
+            print(f"  Saved: {filename}")
+        except OSError as e:
+            print(f"  ERROR – photo NOT saved ({e})")
 
 
 # ------------------------------
