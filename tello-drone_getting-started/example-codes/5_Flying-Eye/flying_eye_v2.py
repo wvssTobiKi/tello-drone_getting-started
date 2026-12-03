@@ -42,8 +42,9 @@ from djitellopy import Tello
 FLIGHT_ENABLED = False
 
 # Minimum confidence (0.0 – 1.0) required to trigger an action.
-# Higher = fewer false triggers. Start with 0.85, lower if nothing fires.
-CONFIDENCE_THRESHOLD = 0.85
+# Below this value the display shows a purple "?".
+# Higher = fewer wrong reactions, lower = fewer "?". Try 0.65 to 0.9.
+CONFIDENCE_THRESHOLD = 0.75
 
 # Seconds to wait after an action before the next one can trigger
 # (only used without distance trigger).
@@ -313,14 +314,18 @@ try:
                         preds.append(classify(frame_read.frame))
                     avg = np.mean(preds, axis=0)
                     i = int(np.argmax(avg))
-                    decision_text = f"DECISION: {labels[i]} ({avg[i]:.2f})"
-                    print(decision_text)
                     if avg[i] >= CONFIDENCE_THRESHOLD:
+                        decision_text = f"DECISION: {labels[i]} ({avg[i]:.2f})"
+                        print(decision_text)
                         react(labels[i], float(avg[i]))
                         last_label = labels[i]
                     else:
-                        show("s p ?")                    # not sure
-                        last_label = None
+                        # Window, shell and display all say the same: not sure
+                        decision_text = (f"NOT SURE: ? (best {labels[i]} {avg[i]:.2f}"
+                                         f" < {CONFIDENCE_THRESHOLD})")
+                        print(decision_text)
+                        show("s p ?")
+                        last_label = None                # next sure picture decides again
                     armed = False
                     stable = 0
 
