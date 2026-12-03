@@ -54,7 +54,8 @@ COOLDOWN_TIME = 4.0
 USE_DISTANCE_TRIGGER = True
 TRIGGER_MIN_MM = 400        # card must be at least 40 cm away ...
 TRIGGER_MAX_MM = 700        # ... and at most 70 cm away
-RELEASE_MM = 1000           # card must go further than 1 m before the next trigger
+RELEASE_MM = 850            # card must go further than 85 cm before the next trigger
+                            # (or show a different card: then the drone decides again)
 STABLE_READINGS = 3         # number of measurements in a row inside the range
 DISTANCE_INTERVAL = 0.3     # seconds between two distance measurements
 FRAMES_TO_AVERAGE = 5       # camera pictures averaged for one decision
@@ -255,6 +256,8 @@ distance = None
 stable = 0
 armed = True
 decision_text = ""
+last_label = None           # class of the last sure decision
+change_count = 0            # readings in a row that show a different card
 
 cv2.namedWindow("Flying Eye", cv2.WINDOW_GUI_NORMAL)
 print("\nControls: t=takeoff  l=land  q=quit\n")
@@ -283,7 +286,20 @@ try:
                 if distance is not None:
                     if not armed and distance > RELEASE_MM:
                         armed = True                       # card removed: ready again
+                        change_count = 0
                         show("g 0")
+                    elif not armed:
+                        # Card swapped in front of the drone? Then decide again.
+                        if (TRIGGER_MIN_MM <= distance <= TRIGGER_MAX_MM
+                                and best_conf >= CONFIDENCE_THRESHOLD
+                                and best_label != last_label):
+                            change_count += 1
+                        else:
+                            change_count = 0
+                        if change_count >= STABLE_READINGS:
+                            armed = True
+                            change_count = 0
+                            stable = STABLE_READINGS - 1   # decide right away
                     if armed and TRIGGER_MIN_MM <= distance <= TRIGGER_MAX_MM:
                         stable += 1
                     else:
@@ -301,8 +317,10 @@ try:
                     print(decision_text)
                     if avg[i] >= CONFIDENCE_THRESHOLD:
                         react(labels[i], float(avg[i]))
+                        last_label = labels[i]
                     else:
                         show("s p ?")                    # not sure
+                        last_label = None
                     armed = False
                     stable = 0
 
@@ -331,7 +349,7 @@ try:
 
         if USE_DISTANCE_TRIGGER:
             d_text = "no answer" if distance is None else ("free" if distance >= 8192 else f"{distance} mm")
-            state = "READY" if armed else "remove card"
+            state = "READY" if armed else "remove card or show another"
             cv2.putText(display, f"Distance: {d_text}  |  {state}  |  {decision_text}",
                         (20, display.shape[0] - 45), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 255, 255), 2)
 
