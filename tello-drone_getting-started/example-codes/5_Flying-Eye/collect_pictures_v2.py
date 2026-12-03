@@ -67,7 +67,7 @@ key_to_class = {
 # You can change this path if you want to save images elsewhere.
 # ------------------------------
 
-BASE_DIR = "training_data"
+BASE_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "training_data")   # next to this script
 
 for cls in CLASSES:
     os.makedirs(os.path.join(BASE_DIR, cls), exist_ok=True)
